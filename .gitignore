@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Project specific - Ignore all sensitive files
+tokens.py
+join_server.py
+modify_bot_tokens.py
+
+# Example files to include
+!tokens.example.py
+!join_server.example.py
+!modify_bot_tokens.example.py
+
+# Other
+.DS_Store
+Thumbs.db
