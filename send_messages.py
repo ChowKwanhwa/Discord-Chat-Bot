@@ -9,7 +9,8 @@ from urllib3.util.retry import Retry
 from requests.packages.urllib3.exceptions import InsecureRequestWarning
 from tokens import (
     tokens, CHANNEL_ID, MIN_DELAY, MAX_DELAY,
-    LOOP_ENABLED, LOOP_DELAY_MIN, LOOP_DELAY_MAX
+    LOOP_ENABLED, LOOP_DELAY_MIN, LOOP_DELAY_MAX,
+    REACTION_PROBABILITY, REPLY_PROBABILITY, CSV_FILE_PATH
 )
 
 # 禁用不安全请求的警告
@@ -158,13 +159,13 @@ def process_message(session, token, msg, channel_id, recent_messages):
     message_id, timestamp, msg_type, content, media_path = msg
     action_roll = random.random()
     
-    # 60% normal message, 25% reply, 15% reaction
-    if action_roll < 0.15 and recent_messages:  # Reaction
+    # Use configurable probabilities
+    if action_roll < REACTION_PROBABILITY and recent_messages:  # Reaction
         message_to_react = random.choice(recent_messages)
         return add_reaction(session, token, channel_id, message_to_react)
     
     reply_to = None
-    if 0.15 <= action_roll < 0.40 and recent_messages:  # Reply
+    if REACTION_PROBABILITY <= action_roll < (REACTION_PROBABILITY + REPLY_PROBABILITY) and recent_messages:  # Reply
         reply_to = random.choice(recent_messages)
     
     if msg_type == 'text':
@@ -197,7 +198,7 @@ def main():
         # Read messages from CSV
         messages = []
         try:
-            with open('Hopper/Hopper_messages.csv', 'r', encoding='utf-8') as f:
+            with open(CSV_FILE_PATH, 'r', encoding='utf-8') as f:
                 reader = csv.reader(f)
                 next(reader)  # Skip header
                 messages = list(reader)
